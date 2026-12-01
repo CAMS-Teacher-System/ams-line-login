@@ -1,61 +1,141 @@
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>A.M.S. Authentication</title>
-  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f2f2f7; }
-    .glass-card { background: rgba(255, 255, 255, 0.9); padding: 35px 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; border: 1px solid rgba(255,255,255,0.6); backdrop-filter: blur(10px); min-width: 250px; }
-    .spinner { border: 4px solid rgba(88, 86, 214, 0.15); border-top: 4px solid #5856D6; border-radius: 50%; width: 42px; height: 42px; animation: spin 1s linear infinite; margin: 0 auto 18px auto; }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    h3 { color: #1d1d1f; margin: 0 0 6px 0; font-size: 1.15rem; font-weight: 600; letter-spacing: 0.3px; }
-    p { color: #8e8e93; margin: 0; font-size: 0.9rem; letter-spacing: 0.2px; }
-    .error-icon { font-size: 40px; margin-bottom: 10px; display: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      height: 100vh; display: flex; justify-content: center; align-items: center;
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 100%);
+      font-family: 'Sarabun', sans-serif; overflow: hidden; position: relative;
+    }
+    body.student-theme {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
+    }
+    .auth-card {
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px);
+      width: 88%; max-width: 360px; padding: 2.25rem 1.75rem; border-radius: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); text-align: center;
+    }
+    .brand-badge {
+      display: inline-block; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+      padding: 0.28rem 0.85rem; border-radius: 999px; margin-bottom: 1.5rem;
+    }
+    .spinner-ring {
+      width: 68px; height: 68px; margin: 0 auto 1.25rem; border-radius: 50%;
+      border: 4px solid #e0e7ff; border-top-color: #4f46e5;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .title { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem; }
+    .subtitle { font-size: 0.88rem; color: #64748b; min-height: 1.4em; }
+    .error-box {
+      display: none; margin-top: 1rem; padding: 0.85rem; background: #fef2f2;
+      border: 1px solid #fecaca; color: #dc2626; border-radius: 0.75rem; font-size: 0.82rem; font-weight: 600;
+    }
+    .retry-btn {
+      margin-top: 0.65rem; background: #dc2626; color: #fff; border: none;
+      padding: 0.5rem 1rem; border-radius: 0.5rem; font-family: 'Sarabun', sans-serif;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-
-  <div class="glass-card">
-    <div class="error-icon" id="errorIcon">⚠️</div>
-    <div class="spinner" id="loadingSpinner"></div>
-    <h3 id="statusText">กำลังเข้าสู่ระบบ...</h3>
-    <p id="subText">A.M.S. Secure Login</p>
+  <div class="auth-card">
+    <div class="brand-badge">A.M.S. SMART SYSTEM</div>
+    <div class="spinner-ring" id="spinnerRing"></div>
+    <h3 class="title" id="mainTitle">กำลังยืนยันตัวตน</h3>
+    <p class="subtitle" id="statusText">กำลังเชื่อมต่อกับระบบ LINE...</p>
+    <div class="error-box" id="errorBox">
+      <div id="errorText"></div>
+      <button type="button" class="retry-btn" onclick="forceRelogin()">
+        <i class="fas fa-sync-alt"></i> รีเฟรชการเชื่อมต่อใหม่
+      </button>
+    </div>
   </div>
 
   <script>
-    const MY_LIFF_ID = "2009641216-P1ououZt"; 
-    const MY_GAS_URL = "https://script.google.com/macros/s/AKfycbwdWKhY6NnidzyK0KSENzhRI1ThRgzfxHhn6BbQI_4zHdWFP8OKVho73Jl9nzjIKtML/exec";
+    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbwdWKhY6NnidzyK0KSENzhRI1ThRgzfxHhn6BbQI_4zHdWFP8OKVho73Jl9nzjIKtML/exec";
+    const LIFF_MAP = {
+      teacher: "2009641216-P1ououZt",
+      student: "2009641216-ou19HXl4"
+    };
 
-    async function initializeLiff() {
-      const statusText = document.getElementById("statusText");
-      const subText = document.getElementById("subText");
-      const spinner = document.getElementById("loadingSpinner");
-      const errorIcon = document.getElementById("errorIcon");
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetPage = (urlParams.get('page') === 'student') ? 'student' : 'teacher';
+    const ACTIVE_LIFF_ID = LIFF_MAP[targetPage];
 
+    if (targetPage === 'student') {
+      document.body.classList.add('student-theme');
+      document.getElementById('mainTitle').innerText = "ระบบเช็กชื่อ (นนอ.)";
+    } else {
+      document.getElementById('mainTitle').innerText = "ระบบอาจารย์ (A.M.S.)";
+    }
+
+    function showError(msg) {
+      document.getElementById('spinnerRing').style.borderTopColor = '#dc2626';
+      document.getElementById('errorText').innerText = msg;
+      document.getElementById('errorBox').style.display = 'block';
+    }
+
+    function buildCleanRedirectUrl() {
+      const cleanUrl = new URL(window.location.origin + window.location.pathname);
+      cleanUrl.searchParams.set('page', targetPage);
+      return cleanUrl.toString();
+    }
+
+    function forceRelogin() {
+      sessionStorage.removeItem('ams_att_liff_retry');
+      try { if (typeof liff !== 'undefined' && liff.isLoggedIn()) liff.logout(); } catch (e) {}
+      liff.login({ redirectUri: buildCleanRedirectUrl() });
+    }
+
+    async function startLiffAuth() {
       try {
-        await liff.init({ liffId: MY_LIFF_ID });
-        
-        if (liff.isLoggedIn()) {
-          const profile = await liff.getProfile();
-          window.location.href = MY_GAS_URL + "?page=teacher&uid=" + profile.userId;
-        } else {
-          statusText.innerText = "กำลังเชื่อมต่อกับ LINE...";
-          liff.login();
+        await liff.init({ liffId: ACTIVE_LIFF_ID });
+        const accessToken = liff.getAccessToken();
+        if (!liff.isLoggedIn() || !accessToken) {
+          if (liff.isLoggedIn()) { try { liff.logout(); } catch (e) {} }
+          liff.login({ redirectUri: buildCleanRedirectUrl() });
+          return;
         }
+
+        document.getElementById('statusText').innerText = "ตรวจสอบสิทธิ์สำเร็จ กำลังเปิดระบบ...";
+        let userId = "";
+        try {
+          const profile = await liff.getProfile();
+          userId = profile && profile.userId ? profile.userId : "";
+        } catch (profileErr) {
+          const ctx = liff.getContext();
+          const decoded = liff.getDecodedIDToken();
+          userId = (ctx && ctx.userId) ? ctx.userId : (decoded && decoded.sub ? decoded.sub : "");
+          if (!userId) {
+            if (!sessionStorage.getItem('ams_att_liff_retry')) {
+              sessionStorage.setItem('ams_att_liff_retry', '1');
+              try { liff.logout(); } catch (e) {}
+              liff.login({ redirectUri: buildCleanRedirectUrl() });
+              return;
+            }
+            sessionStorage.removeItem('ams_att_liff_retry');
+            throw profileErr;
+          }
+        }
+
+        sessionStorage.removeItem('ams_att_liff_retry');
+        const gasPage = (targetPage === 'student') ? 'webapp_v2' : 'teacher';
+        window.location.replace(`${GAS_EXEC_URL}?page=${gasPage}&uid=${encodeURIComponent(userId)}`);
       } catch (err) {
-        console.error("LIFF Init Error:", err);
-        spinner.style.display = "none"; // ซ่อนตัวหมุน
-        errorIcon.style.display = "block"; // โชว์ไอคอนเตือน
-        statusText.innerText = "ไม่สามารถเชื่อมต่อได้";
-        statusText.style.color = "#FF3B30";
-        subText.innerText = "กรุณาลองใหม่อีกครั้ง หรือติดต่อผู้ดูแลระบบ";
+        showError("ไม่สามารถดึงข้อมูลโปรไฟล์ได้: " + String(err && err.message ? err.message : err));
       }
     }
 
-    initializeLiff();
+    startLiffAuth();
   </script>
-
 </body>
 </html>
