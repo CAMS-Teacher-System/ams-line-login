@@ -9,49 +9,283 @@
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      height: 100vh; display: flex; justify-content: center; align-items: center;
-      background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 100%);
-      font-family: 'Sarabun', sans-serif; overflow: hidden; position: relative;
+
+    :root {
+      --bg-grad: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #7c3aed 100%);
+      --badge-bg: #eef2ff;
+      --badge-color: #4338ca;
+      --badge-border: #c7d2fe;
+      --ring-pulse: #818cf8;
+      --ring-track: #e0e7ff;
+      --ring-top: #4f46e5;
+      --ring-right: #7c3aed;
+      --icon-bg: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      --icon-color: #4338ca;
+      --bar-grad: linear-gradient(90deg, #6366f1, #4f46e5);
+      --dot-color: #4f46e5;
     }
+
     body.student-theme {
-      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 50%, #38bdf8 100%);
+      --bg-grad: linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #0ea5e9 100%);
+      --badge-bg: #e0f2fe;
+      --badge-color: #0369a1;
+      --badge-border: #bae6fd;
+      --ring-pulse: #38bdf8;
+      --ring-track: #e0f2fe;
+      --ring-top: #0284c7;
+      --ring-right: #0ea5e9;
+      --icon-bg: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      --icon-color: #0369a1;
+      --bar-grad: linear-gradient(90deg, #38bdf8, #0284c7);
+      --dot-color: #0284c7;
     }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg-grad);
+      font-family: 'Sarabun', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bg-glow {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+      animation: floatGlow 6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .bg-glow.top { top: -80px; right: -80px; }
+    .bg-glow.bottom { bottom: -100px; left: -80px; animation-delay: 2s; }
+
+    @keyframes floatGlow {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(20px) scale(1.1); }
+    }
+
     .auth-card {
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px);
-      width: 88%; max-width: 360px; padding: 2.25rem 1.75rem; border-radius: 1.75rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35); text-align: center;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      width: 88%;
+      max-width: 360px;
+      padding: 2.25rem 1.75rem;
+      border-radius: 1.75rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      animation: cardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
     }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .brand-badge {
-      display: inline-block; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe;
-      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
-      padding: 0.28rem 0.85rem; border-radius: 999px; margin-bottom: 1.5rem;
+      display: inline-block;
+      position: relative;
+      z-index: 5;
+      background: var(--badge-bg);
+      color: var(--badge-color);
+      border: 1px solid var(--badge-border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.28rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.75rem;
     }
+
+    .icon-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 86px;
+      height: 86px;
+      margin: 0.25rem auto 1.85rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .pulse-ring {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2.5px solid var(--ring-pulse);
+      opacity: 0;
+      pointer-events: none;
+      animation: pulseWave 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .pulse-ring.delay { animation-delay: 0.7s; }
+
+    @keyframes pulseWave {
+      0% { transform: scale(0.8); opacity: 0.75; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+
     .spinner-ring {
-      width: 68px; height: 68px; margin: 0 auto 1.25rem; border-radius: 50%;
-      border: 4px solid #e0e7ff; border-top-color: #4f46e5;
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3.5px solid var(--ring-track);
+      border-top-color: var(--ring-top);
+      border-right-color: var(--ring-right);
       animation: spin 1s linear infinite;
     }
     @keyframes spin { 100% { transform: rotate(360deg); } }
-    .title { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem; }
-    .subtitle { font-size: 0.88rem; color: #64748b; min-height: 1.4em; }
+
+    .center-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--icon-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.75rem;
+      color: var(--icon-color);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+      z-index: 2;
+    }
+
+    .title {
+      position: relative;
+      z-index: 5;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.3rem;
+    }
+    .subtitle {
+      position: relative;
+      z-index: 5;
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+    }
+    .status-line {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 0.75rem;
+      min-height: 1.3em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .progress-fill {
+      width: 45%;
+      height: 100%;
+      background: var(--bar-grad);
+      border-radius: 999px;
+      position: absolute;
+      animation: progressSlide 1.4s ease-in-out infinite;
+    }
+    @keyframes progressSlide {
+      0% { left: -45%; width: 45%; }
+      50% { width: 60%; }
+      100% { left: 100%; width: 45%; }
+    }
+
+    .step-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--dot-color);
+      font-weight: 600;
+    }
+    .dot-bounce {
+      width: 6px;
+      height: 6px;
+      background: var(--dot-color);
+      border-radius: 50%;
+      display: inline-block;
+      animation: bounce 1.4s infinite ease-in-out both;
+    }
+    .dot-bounce:nth-child(1) { animation-delay: -0.32s; }
+    .dot-bounce:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
     .error-box {
-      display: none; margin-top: 1rem; padding: 0.85rem; background: #fef2f2;
-      border: 1px solid #fecaca; color: #dc2626; border-radius: 0.75rem; font-size: 0.82rem; font-weight: 600;
+      display: none;
+      margin-top: 1rem;
+      padding: 0.85rem;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      border-radius: 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
     }
     .retry-btn {
-      margin-top: 0.65rem; background: #dc2626; color: #fff; border: none;
-      padding: 0.5rem 1rem; border-radius: 0.5rem; font-family: 'Sarabun', sans-serif;
-      font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      margin-top: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 0.48rem 0.95rem;
+      border-radius: 0.5rem;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .retry-btn:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
+  <div class="bg-glow top"></div>
+  <div class="bg-glow bottom"></div>
+
   <div class="auth-card">
-    <div class="brand-badge">A.M.S. SMART SYSTEM</div>
-    <div class="spinner-ring" id="spinnerRing"></div>
-    <h3 class="title" id="mainTitle">กำลังยืนยันตัวตน</h3>
-    <p class="subtitle" id="statusText">กำลังเชื่อมต่อกับระบบ LINE...</p>
+    <div class="brand-badge" id="brandBadge">A.M.S. TEACHER</div>
+
+    <div class="icon-wrapper">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring delay"></div>
+      <div class="spinner-ring" id="spinnerRing"></div>
+      <div class="center-icon" id="centerIcon">
+        <i class="fas fa-chalkboard-user"></i>
+      </div>
+    </div>
+
+    <h3 class="title" id="mainTitle">A.M.S. Teacher</h3>
+    <p class="subtitle" id="subTitle">ระบบอนุมัติการเช็กชื่อสำหรับอาจารย์</p>
+    <p class="status-line" id="statusText">กำลังเชื่อมต่อกับบัญชี LINE...</p>
+
+    <div class="progress-track" id="progressTrack">
+      <div class="progress-fill"></div>
+    </div>
+
+    <div class="step-dots" id="stepDots">
+      <span>โปรดรอสักครู่</span>
+      <span class="dot-bounce"></span>
+      <span class="dot-bounce"></span>
+      <span class="dot-bounce"></span>
+    </div>
+
     <div class="error-box" id="errorBox">
       <div id="errorText"></div>
       <button type="button" class="retry-btn" onclick="forceRelogin()">
@@ -73,13 +307,23 @@
 
     if (targetPage === 'student') {
       document.body.classList.add('student-theme');
-      document.getElementById('mainTitle').innerText = "ระบบเช็กชื่อ (นนอ.)";
+      document.title = "A.M.S. Student";
+      document.getElementById('brandBadge').innerText = "A.M.S. STUDENT";
+      document.getElementById('centerIcon').innerHTML = '<i class="fas fa-user-graduate"></i>';
+      document.getElementById('mainTitle').innerText = "A.M.S. Student";
+      document.getElementById('subTitle').innerText = "ระบบบันทึกการเช็กชื่อสำหรับ นนอ.";
     } else {
-      document.getElementById('mainTitle').innerText = "ระบบอาจารย์ (A.M.S.)";
+      document.title = "A.M.S. Teacher";
+      document.getElementById('brandBadge').innerText = "A.M.S. TEACHER";
+      document.getElementById('centerIcon').innerHTML = '<i class="fas fa-chalkboard-user"></i>';
+      document.getElementById('mainTitle').innerText = "A.M.S. Teacher";
+      document.getElementById('subTitle').innerText = "ระบบอนุมัติการเช็กชื่อสำหรับอาจารย์";
     }
 
     function showError(msg) {
       document.getElementById('spinnerRing').style.borderTopColor = '#dc2626';
+      document.getElementById('progressTrack').style.display = 'none';
+      document.getElementById('stepDots').style.display = 'none';
       document.getElementById('errorText').innerText = msg;
       document.getElementById('errorBox').style.display = 'block';
     }
@@ -101,12 +345,13 @@
         await liff.init({ liffId: ACTIVE_LIFF_ID });
         const accessToken = liff.getAccessToken();
         if (!liff.isLoggedIn() || !accessToken) {
+          document.getElementById('statusText').innerText = "กำลังนำท่านไปหน้าล็อกอิน LINE...";
           if (liff.isLoggedIn()) { try { liff.logout(); } catch (e) {} }
           liff.login({ redirectUri: buildCleanRedirectUrl() });
           return;
         }
 
-        document.getElementById('statusText').innerText = "ตรวจสอบสิทธิ์สำเร็จ กำลังเปิดระบบ...";
+        document.getElementById('statusText').innerText = "ยืนยันตัวตนสำเร็จ กำลังเปิดระบบ...";
         let userId = "";
         try {
           const profile = await liff.getProfile();
@@ -118,6 +363,7 @@
           if (!userId) {
             if (!sessionStorage.getItem('ams_att_liff_retry')) {
               sessionStorage.setItem('ams_att_liff_retry', '1');
+              document.getElementById('statusText').innerText = "กำลังรีเฟรชเซสชันอัตโนมัติ...";
               try { liff.logout(); } catch (e) {}
               liff.login({ redirectUri: buildCleanRedirectUrl() });
               return;
@@ -131,7 +377,17 @@
         const gasPage = (targetPage === 'student') ? 'webapp_v2' : 'teacher';
         window.location.replace(`${GAS_EXEC_URL}?page=${gasPage}&uid=${encodeURIComponent(userId)}`);
       } catch (err) {
-        showError("ไม่สามารถดึงข้อมูลโปรไฟล์ได้: " + String(err && err.message ? err.message : err));
+        const errMsg = String(err && err.message ? err.message : err);
+        if (errMsg.includes("access_token") || errMsg.includes("login") || errMsg.includes("expired") || errMsg.includes("401")) {
+          if (!sessionStorage.getItem('ams_att_liff_retry')) {
+            sessionStorage.setItem('ams_att_liff_retry', '1');
+            try { liff.logout(); } catch (e) {}
+            liff.login({ redirectUri: buildCleanRedirectUrl() });
+            return;
+          }
+        }
+        sessionStorage.removeItem('ams_att_liff_retry');
+        showError("ไม่สามารถดึงข้อมูลโปรไฟล์ได้: " + errMsg);
       }
     }
 
