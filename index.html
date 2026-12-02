@@ -10,6 +10,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* Default: A.M.S. Teacher (Indigo / Violet) */
     :root {
       --bg-grad: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #7c3aed 100%);
       --badge-bg: #eef2ff;
@@ -25,6 +26,7 @@
       --dot-color: #4f46e5;
     }
 
+    /* A.M.S. Student — ระบบบันทึกการเช็กชื่อสำหรับ นนอ. (Sky / Blue) */
     body.student-theme {
       --bg-grad: linear-gradient(135deg, #0c4a6e 0%, #0284c7 52%, #0ea5e9 100%);
       --badge-bg: #e0f2fe;
@@ -38,6 +40,38 @@
       --icon-color: #0369a1;
       --bar-grad: linear-gradient(90deg, #38bdf8, #0284c7);
       --dot-color: #0284c7;
+    }
+
+    /* A.M.S. Student Portal — ระบบตรวจสอบสิทธิ์สอบ นนอ. (Emerald / Teal) */
+    body.portal-student-theme {
+      --bg-grad: linear-gradient(135deg, #064e3b 0%, #059669 52%, #10b981 100%);
+      --badge-bg: #ecfdf5;
+      --badge-color: #047857;
+      --badge-border: #a7f3d0;
+      --ring-pulse: #34d399;
+      --ring-track: #d1fae5;
+      --ring-top: #059669;
+      --ring-right: #10b981;
+      --icon-bg: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      --icon-color: #047857;
+      --bar-grad: linear-gradient(90deg, #34d399, #059669);
+      --dot-color: #059669;
+    }
+
+    /* A.M.S. Duty Portal — ระบบรายงานสภาพกำลังพลประจำวัน ฝ.1 (Navy / Crimson Accent) */
+    body.portal-duty-theme {
+      --bg-grad: linear-gradient(135deg, #1e293b 0%, #991b1b 55%, #dc2626 100%);
+      --badge-bg: #fef2f2;
+      --badge-color: #b91c1c;
+      --badge-border: #fecaca;
+      --ring-pulse: #f87171;
+      --ring-track: #fee2e2;
+      --ring-top: #dc2626;
+      --ring-right: #b91c1c;
+      --icon-bg: linear-gradient(135deg, #fef2f2, #fee2e2);
+      --icon-color: #b91c1c;
+      --bar-grad: linear-gradient(90deg, #f87171, #dc2626);
+      --dot-color: #dc2626;
     }
 
     body {
@@ -295,30 +329,66 @@
   </div>
 
   <script>
-    const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbwdWKhY6NnidzyK0KSENzhRI1ThRgzfxHhn6BbQI_4zHdWFP8OKVho73Jl9nzjIKtML/exec";
+    const GAS_ATTENDANCE_EXEC_URL = "https://script.google.com/macros/s/AKfycbwdWKhY6NnidzyK0KSENzhRI1ThRgzfxHhn6BbQI_4zHdWFP8OKVho73Jl9nzjIKtML/exec";
+    const GAS_DASHBOARD_EXEC_URL  = "https://script.google.com/macros/s/AKfycbz6Go3vLvu2s-crzwu80mVOxENe_RAL0kCT7LnBzGaXiD4Z2G_Voe-nu2o-zdptbQd9ow/exec";
+
     const LIFF_MAP = {
-      teacher: "2009641216-P1ououZt",
-      student: "2009641216-ou19HXl4"
+      teacher:        "2009641216-P1ououZt",
+      student:        "2009641216-ou19HXl4",
+      portal_student: "2009641216-ou19HXl4",
+      portal_duty:    "2009641216-ou19HXl4"
     };
 
+    const MODE_CONFIG = {
+      teacher: {
+        themeClass: "",
+        badge: "A.M.S. TEACHER",
+        icon: '<i class="fas fa-chalkboard-user"></i>',
+        title: "A.M.S. Teacher",
+        subtitle: "ระบบอนุมัติการเช็กชื่อสำหรับอาจารย์",
+        buildTargetUrl: (uid) => `${GAS_ATTENDANCE_EXEC_URL}?page=teacher&uid=${encodeURIComponent(uid)}`
+      },
+      student: {
+        themeClass: "student-theme",
+        badge: "A.M.S. STUDENT",
+        icon: '<i class="fas fa-user-graduate"></i>',
+        title: "A.M.S. Student",
+        subtitle: "ระบบบันทึกการเช็กชื่อสำหรับ นนอ.",
+        buildTargetUrl: (uid) => `${GAS_ATTENDANCE_EXEC_URL}?page=webapp_v2&uid=${encodeURIComponent(uid)}`
+      },
+      portal_student: {
+        themeClass: "portal-student-theme",
+        badge: "A.M.S. STUDENT PORTAL",
+        icon: '<i class="fas fa-chart-pie"></i>',
+        title: "A.M.S. Student Portal",
+        subtitle: "ระบบตรวจสอบสิทธิ์สอบและสถิติการจำหน่าย นนอ.",
+        buildTargetUrl: (uid) => `${GAS_DASHBOARD_EXEC_URL}?portal=student&uid=${encodeURIComponent(uid)}`
+      },
+      portal_duty: {
+        themeClass: "portal-duty-theme",
+        badge: "A.M.S. DUTY PORTAL",
+        icon: '<i class="fas fa-user-shield"></i>',
+        title: "A.M.S. Duty Portal",
+        subtitle: "ระบบรายงานสภาพกำลังพลประจำวัน (สำหรับ ฝ.1)",
+        buildTargetUrl: (uid) => `${GAS_DASHBOARD_EXEC_URL}?portal=duty&uid=${encodeURIComponent(uid)}`
+      }
+    };
+
+    // รองรับทั้ง ?page=... และ ?mode=...
     const urlParams = new URLSearchParams(window.location.search);
-    const targetPage = (urlParams.get('page') === 'student') ? 'student' : 'teacher';
+    const rawMode = (urlParams.get('page') || urlParams.get('mode') || 'teacher').toLowerCase().trim();
+    const targetPage = MODE_CONFIG[rawMode] ? rawMode : 'teacher';
+    const ACTIVE_CONFIG = MODE_CONFIG[targetPage];
     const ACTIVE_LIFF_ID = LIFF_MAP[targetPage];
 
-    if (targetPage === 'student') {
-      document.body.classList.add('student-theme');
-      document.title = "A.M.S. Student";
-      document.getElementById('brandBadge').innerText = "A.M.S. STUDENT";
-      document.getElementById('centerIcon').innerHTML = '<i class="fas fa-user-graduate"></i>';
-      document.getElementById('mainTitle').innerText = "A.M.S. Student";
-      document.getElementById('subTitle').innerText = "ระบบบันทึกการเช็กชื่อสำหรับ นนอ.";
-    } else {
-      document.title = "A.M.S. Teacher";
-      document.getElementById('brandBadge').innerText = "A.M.S. TEACHER";
-      document.getElementById('centerIcon').innerHTML = '<i class="fas fa-chalkboard-user"></i>';
-      document.getElementById('mainTitle').innerText = "A.M.S. Teacher";
-      document.getElementById('subTitle').innerText = "ระบบอนุมัติการเช็กชื่อสำหรับอาจารย์";
+    if (ACTIVE_CONFIG.themeClass) {
+      document.body.classList.add(ACTIVE_CONFIG.themeClass);
     }
+    document.title = ACTIVE_CONFIG.title;
+    document.getElementById('brandBadge').innerText = ACTIVE_CONFIG.badge;
+    document.getElementById('centerIcon').innerHTML = ACTIVE_CONFIG.icon;
+    document.getElementById('mainTitle').innerText = ACTIVE_CONFIG.title;
+    document.getElementById('subTitle').innerText = ACTIVE_CONFIG.subtitle;
 
     function showError(msg) {
       document.getElementById('spinnerRing').style.borderTopColor = '#dc2626';
@@ -374,8 +444,7 @@
         }
 
         sessionStorage.removeItem('ams_att_liff_retry');
-        const gasPage = (targetPage === 'student') ? 'webapp_v2' : 'teacher';
-        window.location.replace(`${GAS_EXEC_URL}?page=${gasPage}&uid=${encodeURIComponent(userId)}`);
+        window.location.replace(ACTIVE_CONFIG.buildTargetUrl(userId));
       } catch (err) {
         const errMsg = String(err && err.message ? err.message : err);
         if (errMsg.includes("access_token") || errMsg.includes("login") || errMsg.includes("expired") || errMsg.includes("401")) {
