@@ -58,6 +58,22 @@
       --dot-color: #059669;
     }
 
+    /* A.M.S. Dashboard — ระบบบริหารจัดการและติดตามการเข้าเรียน นนอ. (Royal Navy / Blue) */
+    body.portal-dashboard-theme {
+      --bg-grad: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #2563eb 100%);
+      --badge-bg: #eff6ff;
+      --badge-color: #1d4ed8;
+      --badge-border: #bfdbfe;
+      --ring-pulse: #60a5fa;
+      --ring-track: #dbeafe;
+      --ring-top: #1d4ed8;
+      --ring-right: #2563eb;
+      --icon-bg: linear-gradient(135deg, #eff6ff, #dbeafe);
+      --icon-color: #1d4ed8;
+      --bar-grad: linear-gradient(90deg, #60a5fa, #1d4ed8);
+      --dot-color: #1d4ed8;
+    }
+
     /* A.M.S. Duty Portal — ระบบรายงานสภาพกำลังพลประจำวัน ฝ.1 (Navy / Crimson Accent) */
     body.portal-duty-theme {
       --bg-grad: linear-gradient(135deg, #1e293b 0%, #991b1b 55%, #dc2626 100%);
@@ -336,7 +352,8 @@
       teacher:        "2009641216-P1ououZt",
       student:        "2009641216-ou19HXl4",
       portal_student: "2009641216-TGXhh7yj",
-      portal_duty:    "2009641216-h87yJdpr"
+      portal_duty:      "2009641216-h87yJdpr",
+      portal_dashboard: "2009641216-8rGfjMZu"
     };
 
     const MODE_CONFIG = {
@@ -371,6 +388,14 @@
         title: "A.M.S. Duty Portal",
         subtitle: "ระบบรายงานสภาพกำลังพลประจำวัน (สำหรับ ฝ.1)",
         buildTargetUrl: (uid) => `${GAS_DASHBOARD_EXEC_URL}?portal=duty&uid=${encodeURIComponent(uid)}`
+      },
+      portal_dashboard: {
+        themeClass: "portal-dashboard-theme",
+        badge: "A.M.S. DASHBOARD",
+        icon: '<i class="fas fa-chart-line"></i>',
+        title: "A.M.S. Dashboard",
+        subtitle: "ระบบบริหารจัดการและติดตามการเข้าเรียน นนอ.",
+        buildTargetUrl: (uid) => `${GAS_DASHBOARD_EXEC_URL}?portal=admin&uid=${encodeURIComponent(uid)}`
       }
     };
 
